@@ -1,0 +1,4 @@
+interface:
+  display_name: "Herdr 共有スナップショット"
+  short_description: "Herdr のタブ・ペイン・成果物を引き継ぎ用に整理"
+  default_prompt: '$herdr-share-snapshot で、ワークスペース・タブ・ペイン・確認済みの会話IDを表にしてチャット本文に貼ってください。SSH転送用なら scp と SHA-256 の照合コマンドも添えてください。'

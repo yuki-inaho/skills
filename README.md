@@ -41,6 +41,7 @@ Codex / Claude Code / OpenCode 互換は「同じ `SKILL.md` を読み込める�
 | [`supervisor-orchestration`](skills/supervisor-orchestration/SKILL.md) | 監督エージェントの振り分け・検証・統合（Bloom ルーティング、サブエージェント並列、成長ログ） |
 | [`herdr-opencode-agmsg`](skills/herdr-opencode-agmsg/SKILL.md) | ユーザー可視の Herdr ペインで OpenCode ワーカーを統括（agmsg の ACK/READY、編集可能な catalog による provider 順序・free 禁止・限定切替、owned tab の終了条件。純粋な判断ヘルパー同梱） |
 | [`herdr-authorized-operator`](skills/herdr-authorized-operator/SKILL.md) | 既存の Herdr workspace・tab・pane とエージェントを照合し、承認範囲内で状況確認・入力・送信・情報待ちへの回答を行う非公式手順。明示承認された Herdr 外からの操作にも対応 |
+| [`herdr-share-snapshot`](skills/herdr-share-snapshot/SKILL.md) | Herdr のワークスペース・タブ・ペイン・確認済みの会話IDを Markdown または JSON に出力。成果物のパス・サイズ・SHA-256 と SSH 転送情報を引き継ぎに添える |
 | [`demo-rehearsal`](skills/demo-rehearsal/SKILL.md) | デモの時間設計（説明秒・理解待ち秒）と聴衆エージェント PDCA（汎用ペルソナ付き） |
 | [`playwright-cli-automation`](skills/playwright-cli-automation/SKILL.md) | グローバル playwright-cli でブラウザを自律操作しスクリーンショット収集（コンテナ対処込み） |
 | [`mujoco-web-wasm-demo`](skills/mujoco-web-wasm-demo/SKILL.md) | MuJoCo をブラウザで（公式 WASM + three.js）。フック公開とスクショ検証 |
@@ -49,7 +50,7 @@ Codex / Claude Code / OpenCode 互換は「同じ `SKILL.md` を読み込める�
 `write-workdoc-uv` / `write-workdoc-docker` / `review-written-workdoc` / `start-with-workdocs` / `start-work-with-docs` /
 `check-finished-workdoc` / `start-work-audit-pattern` / `handover` / `supervisor-orchestration` /
 `demo-rehearsal` / `playwright-cli-automation` / `mujoco-web-wasm-demo` / `harness2-portable-workflow` /
-`herdr-opencode-agmsg` には Codex 等向けの
+`herdr-opencode-agmsg` / `herdr-share-snapshot` には Codex 等向けの
 `agents/openai.yaml` を同梱（`skill-creator` は検証スクリプト `scripts/validate_skill.py` も同梱）。`write-onboarding-doc` / `write-workdoc-uv` / `write-workdoc-docker` / `review-written-workdoc` /
 `check-finished-workdoc` には `references/` にテンプレート / rubric、`start-work-audit-pattern` には `assets/` にプロンプトと役割ファイルを同梱。
 

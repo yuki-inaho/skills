@@ -24,6 +24,7 @@ SKILLS = (
     ROOT / "skills" / "review-writing-clarity" / "SKILL.md",
     ROOT / "skills" / "review-measurement-contract" / "SKILL.md",
     ROOT / "skills" / "herdr-opencode-agmsg" / "SKILL.md",
+    ROOT / "skills" / "herdr-share-snapshot" / "SKILL.md",
 )
 
 
@@ -98,11 +99,10 @@ def test_readme_catalog_links_each_skill_directory() -> None:
 
 def test_changed_public_files_have_no_private_data() -> None:
     scanned = [README, POLICY, *SKILLS, SKILLS[1].parent / "agents" / "openai.yaml"]
-    new_skill = ROOT / "skills" / "herdr-opencode-agmsg"
-    scanned.extend(sorted(new_skill.rglob("*.md")))
-    scanned.extend(sorted(new_skill.rglob("*.py")))
-    scanned.extend(sorted(new_skill.rglob("*.yaml")))
-    scanned.extend(sorted(new_skill.rglob("*.json")))
+    for name in ("herdr-opencode-agmsg", "herdr-share-snapshot"):
+        skill_folder = ROOT / "skills" / name
+        for pattern in ("*.md", "*.py", "*.yaml", "*.json"):
+            scanned.extend(sorted(skill_folder.rglob(pattern)))
     writing_references = ROOT / "skills" / "review-writing-clarity" / "references"
     scanned.extend(sorted(writing_references.rglob("*.md")))
     scanned.extend(sorted(writing_references.rglob("LICENSE")))
