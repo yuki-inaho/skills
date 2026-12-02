@@ -1,11 +1,11 @@
 ---
 name: technical-writing
-description: "Use when drafting or restructuring technical documentation, tutorials, how-to guides, references, design explanations, or a concise PR briefing. 読者の目的に合わせて構成・手順・用語を整える。"
+description: 技術文書、手順書、リファレンス、設計説明、PRの概要を書く・組み直すときに使う。読者の目的に合わせて構成・手順・用語を整える。
 ---
 
 # 読み手の目的から技術文書を組み立てる
 
-まず、誰がこの文書を開き、読み終えたら何をできればよいかを定める。既存の文書を直すときは、依頼された範囲とリポジトリの書式を保つ。
+誰がこの文書を開き、読み終えたら何をできればよいかを定める。本文と例は日本語を基本とし、投稿先や依頼に言語指定があれば従う。既存の文書を直すときは、依頼された範囲とリポジトリの書式を保つ。
 
 | 読み手の目的 | 書く内容 |
 |---|---|

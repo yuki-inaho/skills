@@ -24,6 +24,8 @@ SKILLS = (
     ROOT / "skills" / "interrogate" / "SKILL.md",
     ROOT / "skills" / "unslop" / "SKILL.md",
     ROOT / "skills" / "technical-writing" / "SKILL.md",
+    ROOT / "skills" / "sharpen" / "SKILL.md",
+    ROOT / "skills" / "teach" / "SKILL.md",
     ROOT / "skills" / "write-issue" / "SKILL.md",
     ROOT / "skills" / "review-writing-clarity" / "SKILL.md",
     ROOT / "skills" / "review-measurement-contract" / "SKILL.md",

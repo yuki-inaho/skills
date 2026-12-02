@@ -1,9 +1,11 @@
 ---
 name: html-work-review
-description: "Use when preparing an HTML review of work for a human who needs to compare changes, inspect artifacts, and decide whether the result meets the stated intent."
+description: 差分や成果物から変更結果を判断できるHTMLレビューを作る。「どこを見ればよいか分かるレポートにして」と頼まれたときに使う。
 ---
 
 # 作業をHTMLでレビューする
+
+見出し、キャプション、レビュー依頼は、言語指定がなければ日本語で書く。
 
 - 冒頭に、何が変わり、何を判断してほしいかを書く。レビューを頼む各項目に、見る成果物へのリンク、見る場所、判断してほしいことを添える。たとえば「操作動画の3秒で右上の保存表示を見て、保存が終わったと読み取れるかを確認する」。
 - 比較する画像や数値には、同じ入力・時刻・視点など、判断に必要な条件を添える。意図的に変えた条件はキャプションに示す。手元の成果物から確かめられない点は、その判断に関係する箇所に書く。

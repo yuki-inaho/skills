@@ -1,6 +1,6 @@
 ---
 name: interrogate
-description: "Use when asked to challenge a change, design, or claimed result and substantiate review findings with reproducible observations. Supports a solo reviewer or independent reviewers."
+description: 「この変更を辛口でレビューして」「この設計に反例はあるか」と頼まれたとき、再現手順と観測結果で指摘を検証する。一人でも複数人でも使える。
 ---
 
 # 反例を確かめてレビューする
@@ -15,6 +15,8 @@ description: "Use when asked to challenge a change, design, or claimed result an
 4. **指摘を検算する。** 記録した手順を同じ版・入力でもう一度たどる。他のレビュアーから受け取った指摘も同様に確かめる。不定期に起きる現象なら、試行回数と実際に起きた回数を書く。同じ原因による指摘はまとめる。
 
 ## 返す内容
+
+言語指定がなければ日本語で報告する。エラー文やコマンドは再現に必要な原文を保つ。
 
 - 確認できた各指摘には、影響、見るべき成果物と場所、最小の再現手順、期待結果、実際の結果を添える。画面なら時刻や表示箇所、コードなら該当するファイルや関数を示す。
 - 「再現しなかった」「環境がなく試せなかった」「期待仕様が未確定」を区別する。判断に影響するものだけを残し、何が分かれば決着するかを書く。

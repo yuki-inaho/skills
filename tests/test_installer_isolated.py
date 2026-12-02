@@ -30,6 +30,8 @@ SKILL_NAMES = (
     "interrogate",
     "unslop",
     "technical-writing",
+    "sharpen",
+    "teach",
     "review-measurement-contract",
     "herdr-opencode-agmsg",
 )
@@ -160,6 +162,9 @@ def test_installs_only_selected_skills_to_all_agents(tmp_path: Path, local_archi
             expected = (ROOT / "skills" / name / "SKILL.md").read_bytes()
             assert installed.is_file(), f"{agent}/{name} に SKILL.md が無い"
             assert installed.read_bytes() == expected, f"{agent}/{name} の内容が一致しない"
+            if name in {"interrogate", "unslop", "technical-writing", "sharpen", "teach"}:
+                license_file = ROOT / "skills" / name / "LICENSE"
+                assert (installed.parent / "LICENSE").read_bytes() == license_file.read_bytes()
 
 
 def test_dry_run_writes_nothing(tmp_path: Path, local_archive: str) -> None:

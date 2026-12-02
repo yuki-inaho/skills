@@ -31,6 +31,8 @@ Codex / Claude Code / OpenCode 互換は「同じ `SKILL.md` を読み込める�
 | [`interrogate`](skills/interrogate/SKILL.md) | 変更や設計の反例を試し、期待結果・実際の結果・再現手順を添えてレビューする（pstack 由来、MIT） |
 | [`technical-writing`](skills/technical-writing/SKILL.md) | 初めて試す人、作業手順や仕様を引く人など、読み手の目的に合わせて技術文書を構成する（pstack 由来、MIT） |
 | [`unslop`](skills/unslop/SKILL.md) | 元の事実・語調・確信度を保ちながら、定型句や重複を削って文章を仕上げる（pstack 由来、MIT） |
+| [`sharpen`](skills/sharpen/SKILL.md) | 目的を広げず、一次資料・調べ方・判定基準が伝わる依頼文に磨く（pstack 由来、MIT） |
+| [`teach`](skills/teach/SKILL.md) | 入出力の流れと設計理由を調べ、読み手の目的に合う例や図で日本語で説明する（pstack 由来、MIT） |
 | [`write-issue`](skills/write-issue/SKILL.md) | 不具合・説明と動作の不一致を、原文の該当箇所・再現結果・修正案に結び付けて報告する。文案、本文更新、コメント追加を区別する |
 | [`review-writing-clarity`](skills/review-writing-clarity/SKILL.md) | 依頼の目的・意味・根拠を保って文章を推敲する。k16shikano氏の文章規範を[版固定・出典付き](skills/review-writing-clarity/references/upstream.md)で同梱 |
 | [`review-measurement-contract`](skills/review-measurement-contract/SKILL.md) | 実験結果・ベンチマーク・進捗指標が主張する比較を支えるか点検（母集団・分母・設定・版の差、再計算、次の最小確認） |
