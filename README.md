@@ -27,6 +27,10 @@ Codex / Claude Code / OpenCode 互換は「同じ `SKILL.md` を読み込める�
 | [`review-written-workdoc`](skills/review-written-workdoc/SKILL.md) | workdoc を rubric でレビューし、既定で安全な改善を適用 |
 | [`write-evidence-based-adr`](skills/write-evidence-based-adr/SKILL.md) | 問題・代替案・観測証跡・実装状況に紐づく ADR を書き、またはレビューする（提案と決着、未検証事項を分離） |
 | [`write-pull-request`](skills/write-pull-request/SKILL.md) | 現行差分と検証結果からPR本文を作成・修正する。子リポジトリと親の試験範囲、確認済みと未確認を分ける |
+| [`html-work-review`](skills/html-work-review/SKILL.md) | 変更差分や成果物をHTMLにまとめ、見る場所と判断してほしい点を案内する |
+| [`interrogate`](skills/interrogate/SKILL.md) | 変更や設計の反例を試し、期待結果・実際の結果・再現手順を添えてレビューする（pstack 由来、MIT） |
+| [`technical-writing`](skills/technical-writing/SKILL.md) | 初めて試す人、作業手順や仕様を引く人など、読み手の目的に合わせて技術文書を構成する（pstack 由来、MIT） |
+| [`unslop`](skills/unslop/SKILL.md) | 元の事実・語調・確信度を保ちながら、定型句や重複を削って文章を仕上げる（pstack 由来、MIT） |
 | [`write-issue`](skills/write-issue/SKILL.md) | 不具合・説明と動作の不一致を、原文の該当箇所・再現結果・修正案に結び付けて報告する。文案、本文更新、コメント追加を区別する |
 | [`review-writing-clarity`](skills/review-writing-clarity/SKILL.md) | 依頼の目的・意味・根拠を保って文章を推敲する。k16shikano氏の文章規範を[版固定・出典付き](skills/review-writing-clarity/references/upstream.md)で同梱 |
 | [`review-measurement-contract`](skills/review-measurement-contract/SKILL.md) | 実験結果・ベンチマーク・進捗指標が主張する比較を支えるか点検（母集団・分母・設定・版の差、再計算、次の最小確認） |

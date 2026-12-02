@@ -25,6 +25,11 @@ SKILL_NAMES = (
     "harness2-portable-workflow",
     "public-repository-privacy-review",
     "write-evidence-based-adr",
+    "write-pull-request",
+    "html-work-review",
+    "interrogate",
+    "unslop",
+    "technical-writing",
     "review-measurement-contract",
     "herdr-opencode-agmsg",
 )
