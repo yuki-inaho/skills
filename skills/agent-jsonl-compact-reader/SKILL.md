@@ -39,9 +39,7 @@ agent-jsonl-compact --version
 無ければ「7. 保存する」の抽出を使う。導入や更新は
 [配布元README](https://github.com/yuki-inaho/agent-jsonl-compact#readme) に従う。
 スキルを読むだけでインストール済みのコマンドを更新しない。
-`view` があってもOpenCode v2 exportに対応するとは限らない。公開タグ `v0.5.1` は非対応で、
-[対応追加後のビルド](https://github.com/yuki-inaho/agent-jsonl-compact/pull/15)が必要。
-配布版の変更履歴で対応を確認し、未配布なら配布元READMEの開発手順に従ってソースからビルドする。
+`view` があってもOpenCode v2 exportに対応するとは限らない。公開タグでは `v0.6.0` 以降が対応し、`v0.5.1` 以前は非対応。
 版番号が同じ開発ビルドもあるため、次の `source_commit` も確認する。
 `version` サブコマンドがあれば `version --output json` で版・source date・schema・
 `source_commit`（取得不能なら `unknown`）を記録する。`source_commit_dirty=true` のバイナリは
@@ -62,7 +60,12 @@ run JSONLに含まれないユーザープロンプトやモデル名を推測�
 ```bash
 agent-jsonl-compact sessions --provider codex --cwd /path/to/repo --limit 20
 agent-jsonl-compact sessions --provider all --root /path/to/logs --output jsonl
+agent-jsonl-compact sessions --provider claude_code --cwd /path/to/repo
 ```
+
+providerの値は `codex` / `claude_code` / `opencode` / `all`（Claude Codeは `claude` ではなく `claude_code`）。
+1ファイル64 MiB・探索全体256 MiBを超えると読まずに `partial` になる。画像を含むClaude Codeの記録は64 MiBを
+超えやすいので、見つからないときは `--max-scan-file-bytes` / `--max-scan-bytes` で上限を明示的に上げて再実行する。
 
 `--cwd` はmetadataの完全一致。子ディレクトリを含める場合だけ `--cwd-children` を使う。
 開始時刻と最終event時刻を分けて読み、mtimeで実行中かどうかを判定しない。
@@ -166,8 +169,12 @@ cursorはUnixのfile generationを使い、非Unixでは明示拒否される。
 | 2 | 引数・query構文不正・`cursor_too_large`。指定を修正する |
 
 `--max-output-bytes` はstdoutとstderrの合計で既定32768、最小8192。
-`--max-record-bytes` は既定1 MiB。超過行はuninspected / partialとなる。
+`--max-record-bytes` は既定1 MiB。画像などのbase64の本体は読みながら外し（`counts.base64_omitted`）、
+外した後の大きさに上限を適用する。画像は `[image]` と表示される。それでも超える行はuninspected / partialとなる。
 `counts.uninspected.samples[].retry_cursor` を使い、上限を増やして同じ位置を読み直す。
+後ろの会話が必要なら `--skip-uninspected` を付ける。超過行を記録したまま後ろを読み、結果は `partial` のまま。
+読み飛ばした行の本文は検索されないので、「見つからない」を不在の根拠にしない。
+`counts.uninspected.records` が読み飛ばした数、続きのページでは `skipped_before_cursor` が前のページまでの数。
 形式が不明・混在のときは `--format` を明示する。autoの拒否を推測で回避しない。
 
 ## 7. 保存する
@@ -202,3 +209,17 @@ agent-jsonl-compact install-skills --codex-only   # または --claude-only
 配置先はClaude CodeとCodex。OpenCodeはスキル配置の対象外。
 既存ファイルは保持する。確認して置き換える場合だけ `--force` を指定する。
 symlinkで登録したスキルは上書きしない。
+
+## 既知の制約（2026-12-10 時点）
+
+以下は `0.5.1` 以前のバイナリで起きる。`0.6.0` で修正した。
+`--help` に `--skip-uninspected` があり、メタデータに `counts.base64_omitted` があれば修正後の版。
+
+- 画像などのbase64を含む行やOpenCode v2 exportの要素が `--max-record-bytes` を超え、そこで走査が止まる。
+  `search` が `status=partial` で本文にある語を検出できず、`view` も先頭付近だけを返す。
+  古い版しか使えない場合は `retry_cursor` で上限を上げて読み直す。v2 exportは、export JSONを
+  Pythonで読んで `messages[*].text` と `content[*].text` を抽出してもよい。
+  抽出結果は `temp/` に置き、生ログを共有しない。
+- Claude Code 2.1.3xx の記録で次が起きる。ターン中に送った発言（`queued_command`）が出ない。
+  `message_origin` が常に `unknown`。`sessions --cwd` がClaude Codeのセッションを見つけない。
+  画面の状態などの既知の記録が `counts.unknown` に数えられ、`--scope all` に空のイベントとして出る。

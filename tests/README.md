@@ -8,7 +8,7 @@ python3 -m pytest tests -q
 ```
 
 GitHub ActionsではPRとmainへのpush時に全テストを実行する。CLIの契約テストには
-公開リリース `agent-jsonl-compact` 0.5.1をチェックサム検証して使用する。
+公開リリース `agent-jsonl-compact` 0.6.0をチェックサム検証して使用する。
 このCIはJSONLの既存契約を確認するもので、v2 export対応を検証するものではない。
 v2 exportの挙動テストは[配布元のE2E](https://github.com/yuki-inaho/agent-jsonl-compact/blob/main/tests/opencode_v2_export_e2e.rs)にある。
 
