@@ -29,9 +29,9 @@ jobs:
           asset=agent-jsonl-compact-x86_64-unknown-linux-musl
           archive="$RUNNER_TEMP/$asset.tar.gz"
           curl --fail --location --silent --show-error --retry 3 \
-            "https://github.com/yuki-inaho/agent-jsonl-compact/releases/download/v0.5.1/$asset.tar.gz" \
+            "https://github.com/yuki-inaho/agent-jsonl-compact/releases/download/v0.6.0/$asset.tar.gz" \
             --output "$archive"
-          echo "769460cc12ebabae2d2e7d43bd7992ab41e9c12dd12778145825c91ecf462c69  $archive" | sha256sum --check
+          echo "96d78c1125234588ff142ca8b70f593598d95d563a11452bc1525480982b22ff  $archive" | sha256sum --check
           binary="$RUNNER_TEMP/agent-jsonl-compact"
           tar -xOzf "$archive" "$asset/agent-jsonl-compact" > "$binary"
           chmod 755 "$binary"
