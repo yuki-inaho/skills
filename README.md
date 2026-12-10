@@ -19,6 +19,7 @@ Codex / Claude Code / OpenCode 互換は「同じ `SKILL.md` を読み込める�
 
 | スキル | 用途 |
 | --- | --- |
+| [`git-commit-attribution`](skills/git-commit-attribution/SKILL.md) | 作業エージェントが作るGitコミットの著者・コミッターを確認し、GitHubで無関係なアカウントに帰属するのを防ぐ |
 | [`jax-performance-tuning`](skills/jax-performance-tuning/SKILL.md) | JAX のコンパイルキャッシュ・BF16/AMP・micro-batch・remat・プロファイリング・Blackwell/cuDNN9 安定化 |
 | [`agent-jsonl-compact-reader`](skills/agent-jsonl-compact-reader/SKILL.md) | Codex / Claude Code / OpenCode run JSONLと、OpenCode v2 export JSONを根拠位置つきで閲覧・検索。v2 exportは `view`/`search` 専用で、公開タグv0.6.0以降が対応（配布元: https://github.com/yuki-inaho/agent-jsonl-compact） |
 | [`harness2-portable-workflow`](skills/harness2-portable-workflow/SKILL.md) | Harness² の Propose–Probe–Compose を、比較条件を固定し選定後の再評価まで含めて監査（合成タスク・証跡重視。出典: https://github.com/yuki-inaho/harness2 / 上流 Google Research, Apache-2.0） |
