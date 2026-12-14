@@ -105,7 +105,7 @@ def test_readme_catalog_links_each_skill_directory() -> None:
 
 def test_changed_public_files_have_no_private_data() -> None:
     scanned = [README, POLICY, *SKILLS, SKILLS[1].parent / "agents" / "openai.yaml"]
-    for name in ("herdr-opencode-agmsg", "herdr-share-snapshot"):
+    for name in ("herdr-opencode-agmsg", "herdr-share-snapshot", "harness2-portable-workflow"):
         skill_folder = ROOT / "skills" / name
         for pattern in ("*.md", "*.py", "*.yaml", "*.json"):
             scanned.extend(sorted(skill_folder.rglob(pattern)))
