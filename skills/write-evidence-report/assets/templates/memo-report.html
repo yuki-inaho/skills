@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>〔メモの題〕</title>
+<!--
+  1枚のメモのテンプレート（write-evidence-report）
+  - 判断が1つで、根拠が数段落と図1〜2枚で足りるときに使う。JavaScript なし。
+  - 〔 〕の中を書き換え、使わない節は消す。
+-->
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101317);--ink:light-dark(#15181c,#e8eaed);--mut:light-dark(#5b6270,#9aa3b1);--line:light-dark(#dde2e8,#2c323c);--card:light-dark(#f6f8fa,#161a21);--main:light-dark(#0a5cff,#5c93ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,"Noto Sans JP","Hiragino Sans",sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:28px 16px 60px}
+h1{font-size:clamp(24px,5vw,34px);line-height:1.2;margin:0 0 6px}
+h2{font-size:20px;margin:30px 0 8px}
+.meta,.note,figcaption{color:var(--mut);font-size:14px}
+.answer{background:var(--card);border:1px solid var(--line);border-inline-start:4px solid var(--main);border-radius:0 10px 10px 0;padding:12px 16px;margin:16px 0}
+.answer p{margin:6px 0}
+figure{margin:18px 0}figure img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:start;vertical-align:top}th{color:var(--mut);font-size:14px}
+.scroll{overflow-x:auto}
+code{overflow-wrap:anywhere;font-size:.92em}
+a{color:var(--main)}
+@media print{body{font-size:11.5pt}figure,table,.answer{break-inside:avoid}a{color:inherit}}
+</style>
+</head>
+<body>
+<main>
+<h1>〔メモの題〕</h1>
+<p class="meta">〔報告日 YYYY-MM-DD〕・〔対象（データ・版・期間）〕</p>
+
+<div class="answer">
+<p><b>〔結論を1文で〕</b></p>
+<p>〔答えを左右する注意と、読者が次にすること〕</p>
+</div>
+
+<h2>確認できたこと・前提・未確定</h2>
+<ul>
+<li><b>確認できたこと</b>：〔観測した事実［S1］〕</li>
+<li><b>前提</b>：〔条件・範囲〕</li>
+<li><b>未確定</b>：〔まだ分からないこと。決めるのに要る観測〕</li>
+</ul>
+
+<h2>〔根拠を結果の文で〕</h2>
+<p>〔数値は分子／分母（割合）で。同じ分母の比較と、分母が違う参考値は別の文に〕</p>
+<div class="scroll"><table>
+<thead><tr><th>〔条件〕</th><th>〔指標〕</th><th>〔分母〕</th></tr></thead>
+<tbody><tr><td>〔条件1〕</td><td>〔値〕</td><td>〔n〕</td></tr></tbody>
+</table></div>
+<figure>
+<img src="img/〔画像〕.jpg" alt="〔何が写っているか〕" width="760" height="430">
+<figcaption>図1　〔判断すること〕。〔時刻・視点・加工・色の意味［S2］〕</figcaption>
+</figure>
+
+<h2>次の一手</h2>
+<ol>
+<li>〔場所・操作・完了の目安〕</li>
+</ol>
+
+<h2>出典</h2>
+<ol class="note">
+<li>［S1］〔資料の場所、版・コミット、SHA-256〕</li>
+<li>［S2］〔…〕</li>
+</ol>
+</main>
+</body>
+</html>

@@ -21,6 +21,7 @@ SKILLS = (
     ROOT / "skills" / "write-evidence-based-adr" / "SKILL.md",
     ROOT / "skills" / "write-pull-request" / "SKILL.md",
     ROOT / "skills" / "html-work-review" / "SKILL.md",
+    ROOT / "skills" / "write-evidence-report" / "SKILL.md",
     ROOT / "skills" / "interrogate" / "SKILL.md",
     ROOT / "skills" / "unslop" / "SKILL.md",
     ROOT / "skills" / "technical-writing" / "SKILL.md",
@@ -105,9 +106,9 @@ def test_readme_catalog_links_each_skill_directory() -> None:
 
 def test_changed_public_files_have_no_private_data() -> None:
     scanned = [README, POLICY, *SKILLS, SKILLS[1].parent / "agents" / "openai.yaml"]
-    for name in ("herdr-opencode-agmsg", "herdr-share-snapshot"):
+    for name in ("herdr-opencode-agmsg", "herdr-share-snapshot", "write-evidence-report"):
         skill_folder = ROOT / "skills" / name
-        for pattern in ("*.md", "*.py", "*.yaml", "*.json"):
+        for pattern in ("*.md", "*.py", "*.yaml", "*.json", "*.js", "*.html"):
             scanned.extend(sorted(skill_folder.rglob(pattern)))
     writing_references = ROOT / "skills" / "review-writing-clarity" / "references"
     scanned.extend(sorted(writing_references.rglob("*.md")))
@@ -117,7 +118,8 @@ def test_changed_public_files_have_no_private_data() -> None:
     scanned.extend(sorted((ROOT / "tests" / "fixtures").glob("*.jsonl")))
 
     local_path = re.compile(r"(?<![\w~])/(?:home|Users|root)/")
-    email = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
+    # 末尾を英字の TLD に限り、npm の版指定（name@1.2.3）を拾わない
+    email = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}\b")
     secret = re.compile(r"\b(?:sk-[A-Za-z0-9]{8,}|ghp_[A-Za-z0-9]{8,}|AKIA[0-9A-Z]{12,})\b")
     url = re.compile(r"https?://([^/\s\"'`)<>]+)")
     allowed_hosts = {
@@ -128,6 +130,13 @@ def test_changed_public_files_have_no_private_data() -> None:
         "raw.githubusercontent.com",
         "127.0.0.1",
         "localhost",
+        # 同梱の HTML テンプレートが、版を固定した Mermaid を読み込む公開 CDN
+        "cdn.jsdelivr.net",
+        # SVG の名前空間（取得はしない）
+        "www.w3.org",
+        # 例示用に予約されたドメイン（RFC 2606）
+        "example.org",
+        "example.com",
     }
 
     for path in scanned:
