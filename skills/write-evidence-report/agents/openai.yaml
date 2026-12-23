@@ -1,0 +1,4 @@
+interface:
+  display_name: "根拠をたどれる日本語レポート"
+  short_description: "調査・設計・実験の報告を、根拠・図・テンプレートつきの日本語 HTML などにまとめ、画面で確かめる"
+  default_prompt: "Use $write-evidence-report to write or revise this technical report so a new reader can follow the evidence, reproduce a decision and identify unresolved conditions."
