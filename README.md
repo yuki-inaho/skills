@@ -31,6 +31,7 @@ Codex / Claude Code / OpenCode 互換は「同じ `SKILL.md` を読み込める�
 | [`html-work-review`](skills/html-work-review/SKILL.md) | 変更差分や成果物をHTMLにまとめ、見る場所と判断してほしい点を案内する |
 | [`interrogate`](skills/interrogate/SKILL.md) | 変更や設計の反例を試し、期待結果・実際の結果・再現手順を添えてレビューする（pstack 由来、MIT） |
 | [`technical-writing`](skills/technical-writing/SKILL.md) | 初めて試す人、作業手順や仕様を引く人など、読み手の目的に合わせて技術文書を構成する（pstack 由来、MIT） |
+| [`japanese-doc-writing`](skills/japanese-doc-writing/SKILL.md) | 日本語の手順書・READMEや報告を、`technical-writing` で構成し、[natural-japanese-writing](https://github.com/RobTar97/japanese-writing-skills)（MIT）で事実の一覧と照合し、[yomiyasu](https://github.com/nanaism/yomiyasu)（MIT）の lint を固定版で通して仕上げる（規則は同梱せずリンクのみ） |
 | [`unslop`](skills/unslop/SKILL.md) | 元の事実・語調・確信度を保ちながら、定型句や重複を削って文章を仕上げる（pstack 由来、MIT） |
 | [`sharpen`](skills/sharpen/SKILL.md) | 目的を広げず、一次資料・調べ方・判定基準が伝わる依頼文に磨く（pstack 由来、MIT） |
 | [`teach`](skills/teach/SKILL.md) | 入出力の流れと設計理由を調べ、読み手の目的に合う例や図で日本語で説明する（pstack 由来、MIT） |
