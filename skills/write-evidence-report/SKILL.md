@@ -33,7 +33,7 @@ description: 'Use when creating, revising or appending to a Japanese technical r
    | 判断が1つで、根拠が数段落で足りる | 1枚のメモ（[memo-report.html](assets/templates/memo-report.html)） |
    | 問いが複数ある、または図・画像が多い | タブ式（[tab-report.html](assets/templates/tab-report.html)）。タブは3〜5個を目安にする |
    | 既存のタブ式レポートへの追記 | 既存の HTML にタブか節を足す。別ファイルを増やさない |
-   | PDF でも配る | 上のどれかに印刷用の CSS を最初から入れる |
+   | 印刷・PDF でも配ると頼まれた | 上のどれかに印刷用の CSS を最初から入れる。頼まれなければ入れない |
 
 4. **本文を書く。**次の4つのうち、用途に合うものを使う。
    - **判断と限界**：読者が決めることに直接答える。観測、設計上の要求、変更案を区別する。判断基準が資料に無ければ「未決」とし、決めるのに要る観測を書く。合格値を作らない。
@@ -45,7 +45,7 @@ description: 'Use when creating, revising or appending to a Japanese technical r
    1. `python3 scripts/check_report.py report.html` で、壊れた参照、描画されない図、タブと中身の不一致を拾う。追記・修正では `--compare 元のreport.html` も付ける。
    2. ブラウザで 390 px 前後と PC 幅を開き、[layout_probe.js](scripts/layout_probe.js) で横のはみ出し、図の文字の小ささ、読み込めない画像を測る。
    3. スクリーンショットを自分で見る。タブの切り替え、図の拡大、動画のシーク、リンク先を、案内した位置まで実際に開く。
-   4. PDF も配るなら、書き出した全ページを画像で見る。
+   4. 印刷・PDF でも配るなら、書き出した全ページを画像で見る。
 7. **照合して報告する。**下の「提出直前の照合」を行う。報告には、書き換えた内容、成果物の絶対パス、確かめたこと、確かめていないことを書く。GitHub・Notion への掲載や閲覧範囲の変更は、レポート作成とは別の操作として扱う。
 
 ## 日本語の書き方

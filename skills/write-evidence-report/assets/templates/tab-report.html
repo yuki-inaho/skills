@@ -10,7 +10,8 @@
   - タブを足すときは、nav の <a> と <section role="tabpanel"> を同じ id で1組ずつ足す。
   - Mermaid を使わないなら、末尾の loadMermaid と pre.mermaid を消す。
     ネットの無い場所でも読むなら、描画済みの SVG を埋め込み、CDN の読み込みを消す。
-  - 印刷すると、タブの列が消え、全タブが章として順に並ぶ。
+  - 印刷すると、タブの列が消え、全タブが章として順に並ぶ。印刷・PDF が要らなければ、
+    @media print と .pre の CSS、data-title、prerender を消してよい。
 -->
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1216);--ink:light-dark(#16191d,#e7e9ec);--mut:light-dark(#5a6170,#9aa3b1);--line:light-dark(#dfe3e9,#2b313b);--tab:light-dark(#eef1f5,#181c23);--card:light-dark(#f6f8fa,#151920);--main:light-dark(#0a5cff,#5c93ff);--warn:light-dark(#d1271f,#ff6b63);--sub:#e0a100}
@@ -55,9 +56,10 @@ th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:start;vert
 .gallery figure{margin:0}.gallery .tag{font-size:13px;font-weight:600}.gallery .tag.ng{color:var(--warn)}
 .note{color:var(--mut);font-size:14px}
 .src{font-size:13px;color:var(--mut)}
-ol.sources li{margin:8px 0;font-size:14px;max-width:none}
+ol.sources li{margin:8px 0;font-size:14px;max-width:none;overflow-wrap:anywhere}
 a{color:var(--main)}
 @media(max-width:600px){dl.terms{grid-template-columns:1fr}dl.terms dd{margin-bottom:8px}.bar{grid-template-columns:1fr;gap:2px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}}
+section[role=tabpanel].pre{display:block!important;position:absolute;left:-10000px;top:0;width:min(1068px,calc(100vw - 32px));visibility:hidden}
 @media print{nav{display:none}section[role=tabpanel]{display:block!important;break-before:page}section[role=tabpanel]:first-of-type{break-before:auto}section[role=tabpanel]::before{content:attr(data-title);display:block;font-size:13px;color:#666;border-bottom:1px solid #ccc;margin-bottom:8px}figure,table,.box,.mermaid{break-inside:avoid}body{font-size:12pt}a{color:inherit}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -188,16 +190,28 @@ const loadMermaid=async()=>{if(mm)return mm;
 const renderIn=async panel=>{const nodes=[...panel.querySelectorAll('pre.mermaid:not([data-processed])')];if(!nodes.length)return;
   try{await (await loadMermaid()).run({nodes})}catch(e){nodes.forEach(n=>n.dataset.err='1')}};
 
-const show=()=>{let id=location.hash.slice(1);if(!ids.includes(id))id=ids[0];
+// タブ名でない # （節の id や、まとめる前のタブ名）は、それを含むタブを開いてその位置へ送る。
+// タブをまとめたら、古いタブ名を移った先の節の id に付けておく（例: <h3 id="旧タブ名">）。
+const show=()=>{const h=decodeURIComponent(location.hash.slice(1));let id=h,inner=null;
+  if(!ids.includes(id)){const el=h&&document.getElementById(h);const sec=el&&el.closest('section[role=tabpanel]');
+    if(sec){id=sec.id;inner=el}else id=ids[0]}
   tabs.forEach(a=>{const on=a.hash.slice(1)===id;a.setAttribute('aria-selected',on);a.tabIndex=on?0:-1});
   document.querySelectorAll('section[role=tabpanel]').forEach(s=>s.classList.toggle('on',s.id===id));
-  renderIn(document.getElementById(id))};
+  // 選んだタブがタブの列の外にあれば、列だけを横に動かして見せる（ページは縦に動かさない）
+  const sel=tabs.find(a=>a.hash.slice(1)===id);if(sel){const bar=sel.parentElement,br=bar.getBoundingClientRect(),sr=sel.getBoundingClientRect();
+    if(sr.left<br.left||sr.right>br.right)bar.scrollLeft+=sr.left-br.left-16}
+  renderIn(document.getElementById(id));
+  if(inner)requestAnimationFrame(()=>inner.scrollIntoView())};
 addEventListener('hashchange',show);
-addEventListener('beforeprint',()=>document.querySelectorAll('section[role=tabpanel]').forEach(renderIn));
+// 印刷に備え、隠れたタブの図も画面の外で一度描いておく（印刷の直前では描画が間に合わない）
+const prerender=async()=>{for(const s of document.querySelectorAll('section[role=tabpanel]')){
+  if(s.classList.contains('on'))continue;s.classList.add('pre');
+  try{await renderIn(s)}finally{s.classList.remove('pre')}}};
 document.querySelector('.tabs').addEventListener('keydown',e=>{const i=tabs.indexOf(document.activeElement);if(i<0)return;
   const n=e.key==='ArrowRight'?i+1:e.key==='ArrowLeft'?i-1:null;if(n===null)return;
   e.preventDefault();const a=tabs[(n+tabs.length)%tabs.length];a.focus();location.hash=a.hash});
 show();
+(window.requestIdleCallback||setTimeout)(()=>prerender());
 }
 </script>
 </body>

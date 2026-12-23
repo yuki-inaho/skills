@@ -120,3 +120,17 @@ def test_hidden_work_folder_is_flagged(tmp_path: Path) -> None:
     page = _write(tmp_path, "index.html", HEAD + "</head><body><p>ok</p></body></html>")
     report, _ = check_report.check(page)
     assert "hidden-entry" in _codes(report)
+
+
+def test_compare_merged_tab_keeps_its_id(tmp_path: Path) -> None:
+    old = _write(tmp_path, "old.html", HEAD + '<style>@media print{}</style></head><body>'
+                 '<a role="tab" id="t-a" href="#a" aria-controls="a">A</a><a role="tab" id="t-b" href="#b" aria-controls="b">B</a>'
+                 '<section id="a" role="tabpanel"></section><section id="b" role="tabpanel"></section></body></html>')
+    new = _write(tmp_path, "new.html", HEAD + '<style>@media print{}</style></head><body>'
+                 '<a role="tab" id="t-a" href="#a" aria-controls="a">A</a>'
+                 '<section id="a" role="tabpanel"><h3 id="b">B だった節</h3></section></body></html>')
+    report, doc = check_report.check(new)
+    check_report.compare(report, doc, old)
+    codes = _codes(report)
+    assert report.errors == 0, report.findings
+    assert {"merged-tab", "lost-tab-element"} <= codes

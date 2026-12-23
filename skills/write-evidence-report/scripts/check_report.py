@@ -251,7 +251,7 @@ def check(path: Path) -> tuple[Report, _Collector]:
 
     all_css = "\n".join(doc.styles)
     if doc.tabs and "@media print" not in all_css:
-        report.add("warn", "no-print-css", "タブがあるのに @media print が無い。印刷・PDF で隠れたタブが消える")
+        report.add("info", "no-print-css", "タブがあるのに @media print が無い。印刷・PDF も配るなら、隠れたタブが消える")
 
     # Mermaid
     script_text = "\n".join(str(s["src"]) + "\n" + str(s["body"]) for s in doc.scripts)
@@ -297,13 +297,21 @@ def compare(report: Report, new: _Collector, old_path: Path) -> None:
     """既存版から消えたアンカー、変わったタブ名・見た目を report に足す。"""
     old = collect(old_path)
     lost = sorted(set(old.ids) - set(new.ids))
+    # タブの部品そのものの id（例: t-summary）は、外からリンクされる場所ではない
+    tab_element_ids = {str(t["id"]) for t in old.tabs if t["id"]}
     for ident in lost:
-        report.add("error", "lost-anchor", f'既存版にあった id="{ident}" が消えた。共有済みのリンクが切れる')
+        if ident in tab_element_ids:
+            report.add("warn", "lost-tab-element", f'既存版のタブの部品 id="{ident}" が消えた（タブをまとめた場合は想定どおり）')
+        else:
+            report.add("error", "lost-anchor", f'既存版にあった id="{ident}" が消えた。共有済みのリンクが切れる')
     old_tabs = [str(t["controls"] or str(t["href"]).lstrip("#")) for t in old.tabs]
     new_tabs = [str(t["controls"] or str(t["href"]).lstrip("#")) for t in new.tabs]
     gone_tabs = [t for t in old_tabs if t not in new_tabs]
-    if gone_tabs:
-        report.add("error", "lost-tab", f"既存版のタブ {gone_tabs} が無い")
+    for tab in gone_tabs:
+        if tab in new.ids:
+            report.add("warn", "merged-tab", f"既存版のタブ #{tab} は無くなったが、id は残っている。古いリンクで、移った先が開くか画面で確かめる")
+        else:
+            report.add("error", "lost-tab", f"既存版のタブ #{tab} が無く、その id も無い。古いリンクが行き場を失う")
     old_css = "\n".join(old.styles)
     new_css = "\n".join(new.styles)
     if old_css != new_css:

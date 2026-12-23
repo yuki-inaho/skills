@@ -34,6 +34,18 @@
     }
   }
 
+  // 枠は収まっているが、中の文字が改行できずに枠を越えている要素（長い URL、読点と数字だけの並びなど）
+  const textOverflow = [];
+  for (const el of document.body.querySelectorAll('p, li, td, th, dd, figcaption, h1, h2, h3, h4, a, span, code')) {
+    if (!visible(el) || inScroller(el)) continue;
+    const s = getComputedStyle(el);
+    if (s.overflowX !== 'visible' || s.display === 'inline') continue;
+    if (el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0) {
+      textOverflow.push({ el: label(el), by: el.scrollWidth - el.clientWidth, text: (el.textContent || '').trim().slice(0, 40) });
+      if (textOverflow.length >= 8) break;
+    }
+  }
+
   // 描画済みの図の文字の大きさ（画面上の px）
   const smallSvgText = [];
   for (const svg of document.querySelectorAll('svg')) {
@@ -67,6 +79,7 @@
     scrollWidth: document.documentElement.scrollWidth,
     overflow: document.documentElement.scrollWidth > vw + 1,
     overflowers,
+    textOverflow,
     mermaidVisible: mermaid.length,
     mermaidUnrendered,
     mermaidErrors,
