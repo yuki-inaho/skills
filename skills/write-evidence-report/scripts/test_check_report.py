@@ -54,6 +54,8 @@ def test_tab_without_panel_and_missing_print_css(tmp_path: Path) -> None:
                   '<section id="a" role="tabpanel"></section></body></html>')
     report, _ = check_report.check(page)
     assert "tab-no-panel" in _codes(report)
+    assert "no-print-css" not in _codes(report)  # 印刷を頼まれていなければ求めない
+    report, _ = check_report.check(page, print_css=True)
     assert "no-print-css" in _codes(report)
 
 
@@ -71,6 +73,25 @@ def test_history_words_in_body_but_not_in_script(tmp_path: Path) -> None:
     assert any("前回は" in w for w in words)
     assert any("修正しました" in w for w in words)
     assert not any("今回は" in w for w in words)
+
+
+def test_history_words_for_appended_revisions(tmp_path: Path) -> None:
+    page = _write(tmp_path, "index.html", HEAD + '</head><body><p>図2を追記しました。</p>'
+                  '<p>前の版の表は誤りでした。</p><p>画像を差し替えた。</p></body></html>')
+    report, _ = check_report.check(page)
+    words = {f.message for f in report.findings if f.code == "history-word"}
+    assert any("追記しました" in w for w in words)
+    assert any("前の版" in w for w in words)
+    assert any("差し替えた" in w for w in words)
+
+
+def test_external_stylesheet_is_reported(tmp_path: Path) -> None:
+    page = _write(tmp_path, "index.html", HEAD + '<link rel="stylesheet" href="https://example.com/font.css">'
+                  '<link rel="stylesheet" href="local.css"></head><body><p>ok</p></body></html>')
+    (tmp_path / "local.css").write_text("p{}", encoding="utf-8")
+    report, _ = check_report.check(page)
+    msgs = [f.message for f in report.findings if f.code == "external-stylesheet"]
+    assert len(msgs) == 1 and "example.com/font.css" in msgs[0]
 
 
 def test_compare_reports_lost_anchor_tab_and_css(tmp_path: Path) -> None:
@@ -105,8 +126,8 @@ def test_templates_have_only_placeholder_image_errors() -> None:
         errors = [f for f in report.findings if f.level == "error"]
         assert errors, name
         assert all(f.code == "missing-file" and "〔" in f.message for f in errors), errors
-        # スマホ版と PC 版の型は画面で読むもの。印刷用の CSS は、頼まれたときに足す
-        assert ("no-print-css" in _codes(report)) == (name == "dual-report.html")
+        # どの型も画面で読むもの。印刷用の CSS は、頼まれたときに足す
+        assert "no-print-css" not in _codes(report)
 
 
 def test_fixed_viewport_is_reported(tmp_path: Path) -> None:
