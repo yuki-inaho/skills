@@ -8,10 +8,10 @@
   タブ式レポートのテンプレート（write-evidence-report）
   - 〔 〕の中を書き換え、使わない節・部品は消す。空の見出しを残さない。
   - タブを足すときは、nav の <a> と <section role="tabpanel"> を同じ id で1組ずつ足す。
-  - Mermaid を使わないなら、末尾の loadMermaid と pre.mermaid を消す。
-    ネットの無い場所でも読むなら、描画済みの SVG を埋め込み、CDN の読み込みを消す。
-  - 印刷すると、タブの列が消え、全タブが章として順に並ぶ。印刷・PDF が要らなければ、
-    @media print と .pre の CSS、data-title、prerender を消してよい。
+  - Mermaid を使わないなら、pre.mermaid と、末尾のスクリプトの「Mermaid ここから」〜「Mermaid ここまで」を消す。
+    ネットの無い場所でも読むなら、pre.mermaid を描き終えた SVG に置き換えてから、同じ範囲を消す。
+  - 印刷用の CSS は入れていない。印刷・PDF でも配ると頼まれたら、
+    references/html-report.md §7 の部品（CSS・data-title・prerender）を足す。
 -->
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1216);--ink:light-dark(#16191d,#e7e9ec);--mut:light-dark(#5a6170,#9aa3b1);--line:light-dark(#dfe3e9,#2b313b);--tab:light-dark(#eef1f5,#181c23);--card:light-dark(#f6f8fa,#151920);--main:light-dark(#0a5cff,#5c93ff);--warn:light-dark(#d1271f,#ff6b63);--sub:#e0a100}
@@ -42,12 +42,12 @@ figure{margin:18px 0}
 figure img{display:block;width:100%;max-width:960px;height:auto;border:1px solid var(--line);border-radius:8px}
 figcaption{color:var(--mut);font-size:14px;margin-top:6px;max-width:80ch}
 .mermaid{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:0;text-align:center;white-space:pre}
-.mermaid svg{max-width:min(100%,760px)!important;height:auto}
+.mermaid svg{height:auto}
 .mermaid:not([data-processed]){color:var(--mut);font-size:13px;text-align:start}
 table{border-collapse:collapse;width:100%;margin:10px 0;font-size:15px}
 th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:start;vertical-align:top}th{color:var(--mut);font-size:14px}
-.bars{max-width:820px;margin:10px 0}
-.bar{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr);gap:10px;align-items:center;margin:7px 0;font-size:15px}
+.bars{max-width:820px;margin:10px 0;display:grid;grid-template-columns:fit-content(14em) minmax(0,1fr);column-gap:10px}
+.bar{display:grid;grid-template-columns:subgrid;grid-column:1/-1;align-items:center;margin:4px 0;font-size:15px}
 .bar .track{display:flex;align-items:center;gap:8px}
 .bar .fill{height:18px;border-radius:0 4px 4px 0;background:var(--main);flex:none;width:calc((100% - 8.5em)*var(--p))}
 .bar .fill.warn{background:var(--warn)}.bar .fill.sub{background:var(--sub)}.bar .fill.base{background:var(--mut)}
@@ -58,9 +58,7 @@ th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:start;vert
 .src{font-size:13px;color:var(--mut)}
 ol.sources li{margin:8px 0;font-size:14px;max-width:none;overflow-wrap:anywhere}
 a{color:var(--main)}
-@media(max-width:600px){dl.terms{grid-template-columns:1fr}dl.terms dd{margin-bottom:8px}.bar{grid-template-columns:1fr;gap:2px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}}
-section[role=tabpanel].pre{display:block!important;position:absolute;left:-10000px;top:0;width:min(1068px,calc(100vw - 32px));visibility:hidden}
-@media print{nav{display:none}section[role=tabpanel]{display:block!important;break-before:page}section[role=tabpanel]:first-of-type{break-before:auto}section[role=tabpanel]::before{content:attr(data-title);display:block;font-size:13px;color:#666;border-bottom:1px solid #ccc;margin-bottom:8px}figure,table,.box,.mermaid{break-inside:avoid}body{font-size:12pt}a{color:inherit}}
+@media(max-width:600px){dl.terms{grid-template-columns:1fr}dl.terms dd{margin-bottom:8px}.bars{grid-template-columns:1fr}.bar{grid-template-columns:1fr;gap:2px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -79,7 +77,7 @@ section[role=tabpanel].pre{display:block!important;position:absolute;left:-10000
 </div></nav>
 
 <main>
-<section id="summary" role="tabpanel" aria-labelledby="t-summary" data-title="結論">
+<section id="summary" role="tabpanel" aria-labelledby="t-summary">
 <h2>〔結論を結果の文で〕</h2>
 <ul class="lead">
 <li>〔答え。数値は分子／分母（割合）で〕</li>
@@ -90,15 +88,15 @@ section[role=tabpanel].pre{display:block!important;position:absolute;left:-10000
 <div class="cols">
 <div class="box"><h4>確認できたこと</h4><ul><li>〔観測した事実と出典［S1］〕</li></ul></div>
 <div class="box"><h4>前提</h4><ul><li>〔条件・設定・範囲〕</li></ul></div>
-<div class="box"><h4>未確定</h4><ul><li>〔まだ分からないことと、決めるのに要る観測〕</li></ul></div>
+<div class="box"><h4>まだ分からないこと</h4><ul><li>〔まだ分からないことと、決めるのに要る観測〕</li></ul></div>
 </div>
 
 <h3>依頼との対応</h3>
 <table class="stack">
 <thead><tr><th>依頼・要求</th><th>結果</th><th>根拠の場所</th></tr></thead>
 <tbody>
-<tr><td>〔利用者の依頼1〕</td><td>〔結果を1〜2文〕</td><td><a href="#topic-a">〔主題A〕</a> 図1</td></tr>
-<tr><td>〔利用者の依頼2〕</td><td>〔結果〕</td><td><a href="#topic-b">〔主題B〕</a></td></tr>
+<tr><td>〔依頼1〕</td><td>〔結果を1〜2文〕</td><td><a href="#topic-a">〔主題A〕</a> 図1</td></tr>
+<tr><td>〔依頼2〕</td><td>〔結果〕</td><td><a href="#topic-b">〔主題B〕</a></td></tr>
 </tbody></table>
 
 <h3>用語</h3>
@@ -112,7 +110,7 @@ section[role=tabpanel].pre{display:block!important;position:absolute;left:-10000
 </ul>
 </section>
 
-<section id="topic-a" role="tabpanel" aria-labelledby="t-topic-a" data-title="〔主題A〕">
+<section id="topic-a" role="tabpanel" aria-labelledby="t-topic-a">
 <h2>〔主題Aの結論を結果の文で〕</h2>
 <p>〔このタブで分かること。1〜2文〕</p>
 
@@ -137,7 +135,7 @@ flowchart TD
 </figure>
 </section>
 
-<section id="topic-b" role="tabpanel" aria-labelledby="t-topic-b" data-title="〔主題B〕">
+<section id="topic-b" role="tabpanel" aria-labelledby="t-topic-b">
 <h2>〔主題Bの結論を結果の文で〕</h2>
 <p>〔このタブで分かること〕</p>
 
@@ -160,17 +158,17 @@ sequenceDiagram
 </pre>
 </section>
 
-<section id="sources" role="tabpanel" aria-labelledby="t-sources" data-title="出典">
+<section id="sources" role="tabpanel" aria-labelledby="t-sources">
 <h2>出典</h2>
 <ol class="sources">
-<li>［S1］〔資料の場所（どの機械のどのパスか、URL）、版・コミット、照合に使ったキー、SHA-256〕</li>
+<li>［S1］〔資料の場所（読者が後で開けるパスか URL）、バージョンやコミット、SHA-256〕</li>
 <li>［S2］〔…〕</li>
 </ol>
 <p class="note">〔探して見つからなかったものと、探した範囲〕</p>
 </section>
 </main>
 
-<script type="module">
+<script>
 {
 const tabs=[...document.querySelectorAll('.tabs a')];
 const ids=tabs.map(a=>a.hash.slice(1));
@@ -181,6 +179,7 @@ const bars=(id,rows,max,unit)=>{const el=document.getElementById(id);if(!el)retu
   el.innerHTML=rows.map(r=>`<div class="bar"><span>${r[0]}</span><span class="track"><span class="fill ${r[2]||''}" style="--p:${(r[1]/max).toFixed(3)}"></span><span class="v">${r[3]||r[1]+' '+unit}</span></span></div>`).join('')};
 bars('bars-1',[['〔条件1〕',120,'base'],['〔条件2〕',95,'']],130,'s');
 
+// ---- Mermaid ここから（使わないなら「Mermaid ここまで」の行まで消す）----
 let mm=null;
 const loadMermaid=async()=>{if(mm)return mm;
   const m=(await import('https://cdn.jsdelivr.net/npm/mermaid@11.12.0/dist/mermaid.esm.min.mjs')).default;
@@ -189,6 +188,7 @@ const loadMermaid=async()=>{if(mm)return mm;
   return mm=m};
 const renderIn=async panel=>{const nodes=[...panel.querySelectorAll('pre.mermaid:not([data-processed])')];if(!nodes.length)return;
   try{await (await loadMermaid()).run({nodes})}catch(e){nodes.forEach(n=>n.dataset.err='1')}};
+// ---- Mermaid ここまで ----
 
 // タブ名でない # （節の id や、まとめる前のタブ名）は、それを含むタブを開いてその位置へ送る。
 // タブをまとめたら、古いタブ名を移った先の節の id に付けておく（例: <h3 id="旧タブ名">）。
@@ -200,18 +200,13 @@ const show=()=>{const h=decodeURIComponent(location.hash.slice(1));let id=h,inne
   // 選んだタブがタブの列の外にあれば、列だけを横に動かして見せる（ページは縦に動かさない）
   const sel=tabs.find(a=>a.hash.slice(1)===id);if(sel){const bar=sel.parentElement,br=bar.getBoundingClientRect(),sr=sel.getBoundingClientRect();
     if(sr.left<br.left||sr.right>br.right)bar.scrollLeft+=sr.left-br.left-16}
-  renderIn(document.getElementById(id));
+  if(typeof renderIn==='function')renderIn(document.getElementById(id));
   if(inner)requestAnimationFrame(()=>inner.scrollIntoView())};
 addEventListener('hashchange',show);
-// 印刷に備え、隠れたタブの図も画面の外で一度描いておく（印刷の直前では描画が間に合わない）
-const prerender=async()=>{for(const s of document.querySelectorAll('section[role=tabpanel]')){
-  if(s.classList.contains('on'))continue;s.classList.add('pre');
-  try{await renderIn(s)}finally{s.classList.remove('pre')}}};
 document.querySelector('.tabs').addEventListener('keydown',e=>{const i=tabs.indexOf(document.activeElement);if(i<0)return;
   const n=e.key==='ArrowRight'?i+1:e.key==='ArrowLeft'?i-1:null;if(n===null)return;
   e.preventDefault();const a=tabs[(n+tabs.length)%tabs.length];a.focus();location.hash=a.hash});
 show();
-(window.requestIdleCallback||setTimeout)(()=>prerender());
 }
 </script>
 </body>

@@ -3,7 +3,8 @@
 
 壊れたローカル参照、存在しないアンカー、描画の準備がない Mermaid、
 タブと中身の不一致、スマホで読めない画面幅の固定、中身の分からない折りたたみ、
-印刷用 CSS の欠け、本文に残った経緯らしい語を拾う。
+外部のスクリプトと CSS、本文に残った経緯らしい語を拾う。
+`--print` を付けると、印刷・PDF でも配るものとして印刷用 CSS の欠けも拾う。
 `--compare` を付けると、既存版から消えたアンカーや変わった見た目も示す。
 標準ライブラリだけで動く。
 """
@@ -29,6 +30,12 @@ HISTORY_WORDS = (
     "修正しました",
     "変更しました",
     "直しました",
+    "追記しました",
+    "追記した",
+    "更新しました",
+    "差し替えました",
+    "差し替えた",
+    "前の版",
     "改訂履歴",
     "変更履歴",
     "見直しの記録",
@@ -85,6 +92,7 @@ class _Collector(HTMLParser):
         self.mermaid_blocks: list[int] = []
         self.scripts: list[dict[str, object]] = []
         self.styles: list[str] = []
+        self.stylesheets: list[tuple[str, int]] = []  # (href, line)
         self.style_attrs: list[str] = []
         self.title = ""
         self.viewport: str | None = None
@@ -129,6 +137,8 @@ class _Collector(HTMLParser):
         classes = a.get("class", "").split()
         if "mermaid" in classes and tag in {"pre", "div"}:
             self.mermaid_blocks.append(line)
+        if tag == "link" and "stylesheet" in a.get("rel", "").lower().split() and a.get("href"):
+            self.stylesheets.append((a["href"], line))
         if tag == "meta" and a.get("name") == "viewport":
             self.viewport = a.get("content", "")
         if tag == "details":
@@ -202,8 +212,8 @@ def collect(path: Path) -> _Collector:
     return parser
 
 
-def check(path: Path) -> tuple[Report, _Collector]:
-    """1ファイルを検査する。"""
+def check(path: Path, print_css: bool = False) -> tuple[Report, _Collector]:
+    """1ファイルを検査する。print_css が真なら、印刷・PDF でも配るものとして印刷用 CSS の有無も見る。"""
     report = Report(str(path))
     doc = collect(path)
     base = path.parent
@@ -267,8 +277,8 @@ def check(path: Path) -> tuple[Report, _Collector]:
         report.add("info", "many-tabs", f"タブが {len(doc.tabs)} 個。読者が使う順で 3〜5 個にまとめられないか見る")
 
     all_css = "\n".join(doc.styles)
-    if doc.tabs and "@media print" not in all_css:
-        report.add("info", "no-print-css", "タブがあるのに @media print が無い。印刷・PDF も配るなら、隠れたタブが消える")
+    if print_css and doc.tabs and "@media print" not in all_css:
+        report.add("warn", "no-print-css", "印刷・PDF でも配るのに @media print が無い。印刷すると隠れたタブが消える")
 
     # Mermaid
     script_text = "\n".join(str(s["src"]) + "\n" + str(s["body"]) for s in doc.scripts)
@@ -283,6 +293,9 @@ def check(path: Path) -> tuple[Report, _Collector]:
                        | set(re.findall(r"from\s+['\"](https?://[^'\"]+)", script_text)))
     for url in externals:
         report.add("info", "external-script", f"外部スクリプト {url}。ネットが無いと動かない部分になる")
+    for href, line in doc.stylesheets:
+        if urlsplit(href).netloc:
+            report.add("info", "external-stylesheet", f"外部の CSS {href}。ネットが無いと書体や見た目が変わる", line)
 
     # 経緯らしい語
     hits: dict[str, int] = {}
@@ -346,9 +359,10 @@ def compare(report: Report, new: _Collector, old_path: Path) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Static checks for an HTML report: broken local references, missing anchors, Mermaid loader, tabs, print CSS and history-style wording.")
+    ap = argparse.ArgumentParser(description="Static checks for an HTML report: broken local references, missing anchors, Mermaid loader, tabs, external dependencies and history-style wording.")
     ap.add_argument("html", type=Path, nargs="+", help="HTML files to check")
     ap.add_argument("--compare", type=Path, help="existing version of the (single) report; report lost anchors, tabs and CSS changes")
+    ap.add_argument("--print", dest="print_css", action="store_true", help="the report is also distributed printed or as PDF; require print CSS for tabbed pages")
     ap.add_argument("--json", action="store_true", help="print machine-readable JSON")
     ap.add_argument("--quiet", action="store_true", help="hide info-level findings")
     args = ap.parse_args(argv)
@@ -359,7 +373,7 @@ def main(argv: list[str] | None = None) -> int:
     for path in args.html:
         if not path.is_file():
             ap.error(f"not a file: {path}")
-        report, doc = check(path)
+        report, doc = check(path, print_css=args.print_css)
         if args.compare:
             compare(report, doc, args.compare)
         reports.append(report)

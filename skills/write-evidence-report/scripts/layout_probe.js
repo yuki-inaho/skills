@@ -34,7 +34,7 @@
     }
   }
 
-  // 枠は収まっているが、中の文字が改行できずに枠を越えている要素（長い URL、読点と数字だけの並びなど）
+  // 囲みは画面に収まっているが、中の文字が改行できずに囲みを越えている要素（長い URL、読点と数字だけの並びなど）
   const textOverflow = [];
   for (const el of document.body.querySelectorAll('p, li, td, th, dd, figcaption, h1, h2, h3, h4, a, span, code')) {
     if (!visible(el) || inScroller(el)) continue;
@@ -73,7 +73,7 @@
   const tables = [...document.querySelectorAll('table')].filter(visible);
   const wideTables = tables.filter(t => t.getBoundingClientRect().width > vw + 1 && !inScroller(t)).map(label);
 
-  // スマホ版で閉じている枠。PC 版では空になる
+  // スマホ版で閉じている折りたたみ。PC 版では空になる
   const folded = [...document.querySelectorAll('details:not([open])')].filter(visible)
     .map(d => (d.querySelector('summary')?.textContent || '').trim().slice(0, 60));
   const main = document.querySelector('main');
