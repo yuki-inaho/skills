@@ -18,7 +18,7 @@ description: 'Use when creating, revising or appending to a Japanese technical r
 | 対象 | 期間、データ、成果物の版、報告日 |
 | 判定の条件 | 利用者の要件か、書き手の初回の案か。無ければ「未決」 |
 | 成果物の形 | 単体 HTML、フォルダ、PDF |
-| 読む画面 | 既定はスマホと PC の両方。「スマホは要らない」「画面を広く使って」と言われたら PC 幅広モード |
+| 読む画面 | 既定は、スマホ版と PC 版の両方を1つの HTML で出す。片方だけでよいと言われたら、もう片方の確認を省く |
 
 - **追記・修正の依頼では、既存の見た目・URL・アンカー・図番号を保つ。**リデザインや別ページへの置き換えは、違いを示して許可を得てから行う。急ぎの確認なら、まず既存のものをそのまま見せる。
 - **本文には最終状態だけを書く。**「前回は」「今回直した」などの経緯、版の比較、見直しの記録は作業記録へ置く。利用者が経緯を求めた場合だけ本文に入れる。
@@ -32,8 +32,8 @@ description: 'Use when creating, revising or appending to a Japanese technical r
    | 場面 | 型 |
    | --- | --- |
    | 判断が1つで、根拠が数段落で足りる | 1枚のメモ（[memo-report.html](assets/templates/memo-report.html)） |
-   | 問いが複数ある、または図・画像が多い | タブ式（[tab-report.html](assets/templates/tab-report.html)）。タブは3〜5個を目安にする |
-   | 画像や表を大きく並べて比べる。スマホ対応は不要と言われた | PC 幅広モード（[wide-report.html](assets/templates/wide-report.html)、作り方は html-report.md の §11） |
+   | 問いが複数ある、または画像や表を比べる（迷ったらこれ） | スマホ版と PC 版（[dual-report.html](assets/templates/dual-report.html)）。何をどちらの版で先に見せるかは html-report.md の §11。タブは3〜5個を目安にする |
+   | 文章と処理の流れ図が中心で、横に並べる画像や表が少ない | タブ式（[tab-report.html](assets/templates/tab-report.html)）。どの画面でも同じ並びで読む |
    | 既存のタブ式レポートへの追記 | 既存の HTML にタブか節を足す。別ファイルを増やさない |
    | 印刷・PDF でも配ると頼まれた | 上のどれかに印刷用の CSS を最初から入れる。頼まれなければ入れない |
 
@@ -45,7 +45,7 @@ description: 'Use when creating, revising or appending to a Japanese technical r
 5. **図と表を作る。**図ごとに「この図で何を判断するか」を1行で決めてから描く。比較図は入力・時刻・視点・縮尺をそろえ、意図して変えた条件だけをキャプションに書く。処理の順序や状態の分岐は Mermaid など図にし、矢印にラベルを付ける。詳しい作法は html-report.md の §4・§5。
 6. **画面で確かめる。**HTML なら次の順に行う。
    1. `python3 scripts/check_report.py report.html` で、壊れた参照、描画されない図、タブと中身の不一致を拾う。追記・修正では `--compare 元のreport.html` も付ける。
-   2. ブラウザで 390 px 前後と PC 幅（PC 幅広モードでは 1280 px と 1800 px だけ）を開き、[layout_probe.js](scripts/layout_probe.js) で横のはみ出し、図の文字の小ささ、読み込めない画像を測る。
+   2. ブラウザで 390 px 前後と PC 幅（スマホ版と PC 版のある型では 1280 px と 1800 px）を開き、[layout_probe.js](scripts/layout_probe.js) で横のはみ出し、図の文字の小ささ、読み込めない画像、閉じている枠を測る。
    3. スクリーンショットを自分で見る。タブの切り替え、図の拡大、動画のシーク、リンク先を、案内した位置まで実際に開く。
    4. 印刷・PDF でも配るなら、書き出した全ページを画像で見る。
 7. **照合して報告する。**下の「提出直前の照合」を行う。報告には、書き換えた内容、成果物の絶対パス、確かめたこと、確かめていないことを書く。GitHub・Notion への掲載や閲覧範囲の変更は、レポート作成とは別の操作として扱う。
@@ -86,7 +86,8 @@ python3 scripts/package_report.py --source-root /path/to/project \
 
 - 図・動画の入力とキャプションが一致し、限られた結果を全体の改善へ広げていない。
 - 本文だけで目的から結果までたどれる。補足へ移した情報は失われず、入口から開ける。
-- `check_report.py` にエラーが無く、狭い幅と PC 幅（PC 幅広モードでは 1280 px と 1800 px）のスクリーンショットを自分で見た。
+- `check_report.py` にエラーが無く、狭い幅と PC 幅（スマホ版と PC 版のある型では 1280 px と 1800 px）のスクリーンショットを自分で見た。
+- スマホ版の、枠を1つも開かない状態で、結論・分母・悪くなった結果・残り・判断してほしいことが読める。
 - 追記・修正では、保つべき見た目・URL・アンカー・図番号が変わっていない（`--compare` と変更前後の画面）。
 - 配布物を作った場合は、別の場所へ展開し、ネットワークと元ディレクトリ無しの `file://` で表示と操作を確かめた。HTTP での成功を file 直開きの証拠にしない。tar.zst は `zstd -t` と manifest の SHA-256 で照合した。
 

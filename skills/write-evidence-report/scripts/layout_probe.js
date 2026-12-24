@@ -73,9 +73,17 @@
   const tables = [...document.querySelectorAll('table')].filter(visible);
   const wideTables = tables.filter(t => t.getBoundingClientRect().width > vw + 1 && !inScroller(t)).map(label);
 
+  // スマホ版で閉じている枠。PC 版では空になる
+  const folded = [...document.querySelectorAll('details:not([open])')].filter(visible)
+    .map(d => (d.querySelector('summary')?.textContent || '').trim().slice(0, 60));
+  const main = document.querySelector('main');
+
   return JSON.stringify({
     url: location.href,
+    view: document.documentElement.dataset.view ?? null,
     viewport: [vw, document.documentElement.clientHeight],
+    mainWidth: main ? Math.round(main.getBoundingClientRect().width) : null,
+    folded,
     scrollWidth: document.documentElement.scrollWidth,
     overflow: document.documentElement.scrollWidth > vw + 1,
     overflowers,

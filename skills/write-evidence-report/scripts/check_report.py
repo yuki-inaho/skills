@@ -2,7 +2,8 @@
 """静的な HTML レポートを、ブラウザを使わずに検査する。
 
 壊れたローカル参照、存在しないアンカー、描画の準備がない Mermaid、
-タブと中身の不一致、印刷用 CSS の欠け、本文に残った経緯らしい語を拾う。
+タブと中身の不一致、スマホで読めない画面幅の固定、中身の分からない折りたたみ、
+印刷用 CSS の欠け、本文に残った経緯らしい語を拾う。
 `--compare` を付けると、既存版から消えたアンカーや変わった見た目も示す。
 標準ライブラリだけで動く。
 """
@@ -86,7 +87,9 @@ class _Collector(HTMLParser):
         self.styles: list[str] = []
         self.style_attrs: list[str] = []
         self.title = ""
-        self.has_viewport = False
+        self.viewport: str | None = None
+        self.folds: list[dict[str, object]] = []  # details.more と、その見出しの文字
+        self._open_folds: list[dict[str, object] | None] = []
         self.lang = ""
         self.text_runs: list[tuple[str, int]] = []
         self._stack: list[str] = []
@@ -127,7 +130,12 @@ class _Collector(HTMLParser):
         if "mermaid" in classes and tag in {"pre", "div"}:
             self.mermaid_blocks.append(line)
         if tag == "meta" and a.get("name") == "viewport":
-            self.has_viewport = True
+            self.viewport = a.get("content", "")
+        if tag == "details":
+            fold = {"line": line, "summary": ""} if "more" in classes else None
+            self._open_folds.append(fold)
+            if fold is not None:
+                self.folds.append(fold)
         if tag == "title":
             self._in_title = True
         if tag == "style":
@@ -153,6 +161,8 @@ class _Collector(HTMLParser):
             self._in_script["body"] = "".join(self._buf)
             self.scripts.append(self._in_script)
             self._in_script = None
+        if tag == "details" and self._open_folds:
+            self._open_folds.pop()
         if tag in self._stack:
             while self._stack:
                 if self._stack.pop() == tag:
@@ -164,6 +174,8 @@ class _Collector(HTMLParser):
         if self._in_style or self._in_script is not None:
             self._buf.append(data)
             return
+        if "summary" in self._stack and self._open_folds and self._open_folds[-1] is not None:
+            self._open_folds[-1]["summary"] += data.strip()
         if not self._skip_text() and data.strip():
             self.text_runs.append((data, self.getpos()[0]))
 
@@ -198,8 +210,13 @@ def check(path: Path) -> tuple[Report, _Collector]:
 
     if not doc.title.strip():
         report.add("warn", "no-title", "<title> が空。ファイル名だけでは版と対象が分からない")
-    if not doc.has_viewport:
+    if doc.viewport is None:
         report.add("warn", "no-viewport", 'meta name="viewport" が無い。スマホで縮小表示になる')
+    elif "width=device-width" not in doc.viewport.replace(" ", ""):
+        report.add("warn", "fixed-viewport", f'viewport が "{doc.viewport}"。スマホで縮小表示になる。読むのが PC だけなら、そのままでよい')
+    for fold in doc.folds:
+        if not fold["summary"]:
+            report.add("error", "fold-no-summary", "details.more に見出し（summary）の文字が無い。スマホ版で、何が畳まれているか分からない", int(fold["line"]))
     if not doc.lang:
         report.add("info", "no-lang", "<html lang> が無い")
 
@@ -287,6 +304,7 @@ def check(path: Path) -> tuple[Report, _Collector]:
         "ids": len(doc.ids),
         "images": len(doc.images),
         "mermaid_blocks": len(doc.mermaid_blocks),
+        "folds": [str(f["summary"]) for f in doc.folds],
         "external_scripts": externals,
         "css_sha": _sha(all_css),
     }

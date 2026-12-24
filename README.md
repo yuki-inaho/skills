@@ -28,8 +28,8 @@ Codex / Claude Code / OpenCode 互換は「同じ `SKILL.md` を読み込める�
 | [`review-written-workdoc`](skills/review-written-workdoc/SKILL.md) | workdoc を rubric でレビューし、既定で安全な改善を適用 |
 | [`write-evidence-based-adr`](skills/write-evidence-based-adr/SKILL.md) | 問題・代替案・観測証跡・実装状況に紐づく ADR を書き、またはレビューする（提案と決着、未検証事項を分離） |
 | [`write-pull-request`](skills/write-pull-request/SKILL.md) | 現行差分と検証結果からPR本文を作成・修正する。子リポジトリと親の試験範囲、確認済みと未確認を分ける |
-| [`html-work-review`](skills/html-work-review/SKILL.md) | 変更差分や成果物をHTMLのレビューページにまとめ、見る場所と判断してほしい点を案内する。書き方の作法は `write-evidence-report` を参照する |
-| [`write-evidence-report`](skills/write-evidence-report/SKILL.md) | 調査・設計・実験・進捗の日本語レポートを、根拠と分母を数値のそばに置いて書く。タブ式・1枚メモの HTML テンプレート、HTML の静的検査とスマホ幅の計測スクリプト、オフライン配布用の梱包を同梱 |
+| [`html-work-review`](skills/html-work-review/SKILL.md) | 変更差分や成果物を、スマホ版と PC 版のあるHTMLのレビューページにまとめ、見る場所と判断してほしい点を案内する。書き方の作法は `write-evidence-report` を参照する |
+| [`write-evidence-report`](skills/write-evidence-report/SKILL.md) | 調査・設計・実験・進捗の日本語レポートを、根拠と分母を数値のそばに置いて書く。スマホ版と PC 版を1つにした型・タブ式・1枚メモの HTML テンプレート、HTML の静的検査とスマホ幅の計測スクリプト、オフライン配布用の梱包を同梱 |
 | [`interrogate`](skills/interrogate/SKILL.md) | 変更や設計の反例を試し、期待結果・実際の結果・再現手順を添えてレビューする（pstack 由来、MIT） |
 | [`technical-writing`](skills/technical-writing/SKILL.md) | 初めて試す人、作業手順や仕様を引く人など、読み手の目的に合わせて技術文書を構成する（pstack 由来、MIT） |
 | [`japanese-doc-writing`](skills/japanese-doc-writing/SKILL.md) | 日本語の手順書・READMEや報告を、`technical-writing` で構成し、[natural-japanese-writing](https://github.com/RobTar97/japanese-writing-skills)（MIT）で事実の一覧と照合し、[yomiyasu](https://github.com/nanaism/yomiyasu)（MIT）の lint を固定版で通して仕上げる（規則は同梱せずリンクのみ） |
