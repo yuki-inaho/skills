@@ -100,12 +100,30 @@ def test_compare_allows_pure_additions(tmp_path: Path) -> None:
 
 
 def test_templates_have_only_placeholder_image_errors() -> None:
-    for name in ("tab-report.html", "memo-report.html"):
+    for name in ("tab-report.html", "memo-report.html", "dual-report.html"):
         report, _ = check_report.check(TEMPLATES / name)
         errors = [f for f in report.findings if f.level == "error"]
         assert errors, name
         assert all(f.code == "missing-file" and "〔" in f.message for f in errors), errors
-        assert "no-print-css" not in _codes(report)
+        # スマホ版と PC 版の型は画面で読むもの。印刷用の CSS は、頼まれたときに足す
+        assert ("no-print-css" in _codes(report)) == (name == "dual-report.html")
+
+
+def test_fixed_viewport_is_reported(tmp_path: Path) -> None:
+    fixed = _write(tmp_path, "fixed.html", HEAD.replace("width=device-width", "width=1600") + "</head><body><p>ok</p></body></html>")
+    assert "fixed-viewport" in _codes(check_report.check(fixed)[0])
+    fluid = _write(tmp_path, "fluid.html", HEAD + "</head><body><p>ok</p></body></html>")
+    assert "fixed-viewport" not in _codes(check_report.check(fluid)[0])
+
+
+def test_fold_needs_a_summary(tmp_path: Path) -> None:
+    page = _write(tmp_path, "index.html", HEAD + '</head><body>'
+                  '<details class="more"><summary><b>残りの例（6 組）</b></summary><p>本文</p>'
+                  '<details><summary>内側</summary></details></details>'
+                  '<details class="more"><p>見出しなし</p></details><details><p>対象外</p></details></body></html>')
+    report, _ = check_report.check(page)
+    assert report.stats["folds"] == ["残りの例（6 組）", ""]
+    assert [f.code for f in report.findings if f.level == "error"] == ["fold-no-summary"]
 
 
 def test_cli_exit_codes(tmp_path: Path) -> None:
