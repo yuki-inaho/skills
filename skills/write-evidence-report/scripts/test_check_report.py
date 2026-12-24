@@ -120,6 +120,17 @@ def test_compare_allows_pure_additions(tmp_path: Path) -> None:
     assert css and css[0].level == "info"
 
 
+def test_svg_title_is_not_the_page_title(tmp_path: Path) -> None:
+    """図の中の <title>（マウスを乗せた時の説明）を、ページの題に混ぜない。"""
+    body = '</head><body><p id="a">1</p>{}</body></html>'
+    old = _write(tmp_path, "old.html", HEAD + body.format(""))
+    new = _write(tmp_path, "new.html", HEAD + body.format('<svg viewBox="0 0 9 9"><rect width="9" height="9"><title>3/4 回</title></rect></svg>'))
+    report, doc = check_report.check(new)
+    assert doc.title == "t"
+    check_report.compare(report, doc, old)
+    assert "title-changed" not in _codes(report)
+
+
 def test_templates_have_only_placeholder_image_errors() -> None:
     for name in ("tab-report.html", "memo-report.html", "dual-report.html"):
         report, _ = check_report.check(TEMPLATES / name)
