@@ -102,6 +102,7 @@ class _Collector(HTMLParser):
         self.text_runs: list[tuple[str, int]] = []
         self._stack: list[str] = []
         self._in_title = False
+        self._title_done = False  # 文書の題は最初の <title> だけ。SVG の中の <title>（図の説明）は題に入れない
         self._in_style = False
         self._in_script: dict[str, object] | None = None
         self._buf: list[str] = []
@@ -146,7 +147,7 @@ class _Collector(HTMLParser):
             self._open_folds.append(fold)
             if fold is not None:
                 self.folds.append(fold)
-        if tag == "title":
+        if tag == "title" and not self._title_done:
             self._in_title = True
         if tag == "style":
             self._in_style = True
@@ -162,8 +163,9 @@ class _Collector(HTMLParser):
             self._stack.pop()
 
     def handle_endtag(self, tag: str) -> None:
-        if tag == "title":
+        if tag == "title" and self._in_title:
             self._in_title = False
+            self._title_done = True
         if tag == "style" and self._in_style:
             self.styles.append("".join(self._buf))
             self._in_style = False
