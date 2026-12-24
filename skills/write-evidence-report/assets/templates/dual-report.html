@@ -6,11 +6,12 @@
 <title>〔レポートの題〕</title>
 <!--
   スマホ版と PC 版を1つにしたテンプレート（write-evidence-report、html-report.md §11）
-  - 中身は1回だけ書く。スマホ版は縦1列で、詳細の枠（details.more）を閉じて出す。PC 版は横に広げ、枠を全部開いて出す。
+  - 中身は1回だけ書く。スマホ版は縦1列で、詳しい部分の折りたたみ（details.more）を閉じて出す。PC 版は横に広げ、折りたたみを全部開いて出す。
   - 版は画面の幅で決まる。右上のボタンか、URL の ?view=phone / ?view=pc でも選べる。
   - 結論、分母、注意、悪くなった結果、判断してほしいことは、details.more の外に書く。
   - 〔 〕の中を書き換え、使わない部品は消す。空の見出しを残さない。
   - タブを足すときは、nav の <a> と <section role="tabpanel"> を同じ id で1組ずつ足す。
+  - Mermaid を描く処理は入っていない。流れ図を載せるときは、描き終えた SVG を埋め込む。
 -->
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#15181d);--ink:light-dark(#15191e,#e8eaed);--mut:light-dark(#56606d,#a3acb8);--line:light-dark(#d9dfe6,#323944);--card:light-dark(#f5f7f9,#1c2027);--link:light-dark(#0b5cad,#7cb8f5)}
@@ -29,8 +30,11 @@ nav a:focus-visible,button:focus-visible,summary:focus-visible,img.z:focus-visib
 img,video,svg{display:block;width:100%;height:auto}img.z{cursor:zoom-in}figure{margin:12px 0}figcaption,.cap{font-size:14.5px;line-height:1.65;margin:8px 0 0}figcaption b,.cap b{color:var(--ink)}
 .more{border-block:1px solid var(--line);margin:16px 0}.more+.more{border-top:0;margin-top:-16px}.more summary{min-height:44px;padding:9px 0;font-weight:700;cursor:pointer}
 table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.6;margin:12px 0}th,td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1px solid var(--line)}thead th{font-size:14px;color:var(--mut)}td.n{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}td small{display:block;font-size:13px;font-weight:400;color:var(--mut)}
-/* スマホ版の表: 1行を1枚の札にし、列の名前（data-l）を値の左に出す */
+/* スマホ版の表: 1行を1枚のカードにし、列の名前（data-l）を値の左に出す */
 :root[data-view=phone] .stack{thead{display:none}tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}td{display:flow-root;border:0;padding:2px 0 2px 104px;overflow-wrap:anywhere}td:first-child{padding-left:0;font-size:16px}td:empty{display:none}td:not(:first-child)::before{content:attr(data-l);float:left;width:96px;margin-left:-104px;font-size:14px;line-height:1.75;font-weight:400;color:var(--mut)}}
+/* 前後を比べる棒: 1項目に2本。長さは --p（0〜1）。色だけに頼らないよう、値の前に「前」「後」を書く */
+.bars{margin:12px 0}.bars>div{display:grid;grid-template-columns:minmax(0,7em) minmax(0,1fr);gap:2px 12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.bars>div>b{grid-row:span 2;font-size:15px;line-height:1.5}
+.bars span{display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.5;white-space:nowrap;font-variant-numeric:tabular-nums}.bars span::before{content:"";flex:none;height:14px;width:calc((100% - 8.5em)*var(--p));min-width:2px;border-radius:0 3px 3px 0;background:var(--mut)}.bars span.b::before{background:var(--link)}
 .tag{display:inline-block;padding:1px 9px;border-radius:4px;font-size:13.5px;font-weight:600;white-space:nowrap}.up{background:light-dark(#dff2e4,#1d3d29);color:light-dark(#145c2e,#9fe0b4)}.down{background:light-dark(#fbe1de,#4a2320);color:light-dark(#9a2118,#f5b3ac)}.same{background:light-dark(#e8ecf0,#2c333d);color:light-dark(#46505c,#c0c8d2)}
 dialog{border:0;padding:0;background:#000;max-width:100vw;max-height:96vh;overflow:auto}dialog img{width:900px;max-width:none;cursor:zoom-out}dialog::backdrop{background:rgb(0 0 0/.75)}
 /* PC 版: 画像・表・図を広げ、文章は1行 62em で止める */
@@ -41,7 +45,7 @@ dialog{border:0;padding:0;background:#000;max-width:100vw;max-height:96vh;overfl
   .kpi{display:grid;grid-template-columns:1fr 1fr}.kpi>div{padding:14px 22px 14px 0}.kpi>div+div{border-top:0}.kpi b{font-size:34px}
   nav a{padding:0 22px;font-size:17px}
   .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 44px;align-items:start}.split.wide{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}.split>div>h2:first-child{margin-top:0}
-  .tri{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px}.tri .cap{grid-column:1/-1;max-width:none}
+  .tri{display:flex;flex-wrap:wrap;gap:4px 10px}.tri>div{flex:1 1 0;min-width:0;max-width:640px}.tri .cap{flex:0 0 100%;max-width:none}
   .more{border:0;margin:28px 0}.more summary{font-size:18px;min-height:0;padding:4px 0}
   table{font-size:15.5px}thead th,td.n{white-space:nowrap}
   dialog{max-width:96vw}dialog img{width:auto;max-width:96vw;max-height:96vh;min-height:80vh;object-fit:contain}
@@ -67,9 +71,9 @@ dialog{border:0;padding:0;background:#000;max-width:100vw;max-height:96vh;overfl
 <section id="compare" role="tabpanel">
 <h2>〔比べて分かったこと〕</h2>
 <p>〔並べた画像の見方、画像を選んだ規則、しきい値〕</p>
-<!-- 1組 = 1つの入力。順番は全部の組でそろえる。画像の名前は、スマホ版で縦に並んでも分かるように1枚ずつ書く。幅 600 px 前後で描き出した画像を使う -->
+<!-- 1組 = 1つの入力。2〜4 枚を並べられる。期待する結果や正解の画像があれば、左端に足す。順番は全部の組でそろえる。
+     画像の名前は、スマホ版で縦に並んでも分かるように1枚ずつ書く。幅 600 px 前後で描き出した画像を使う。比べる画像が無いレポートでは、この部品を消す -->
 <div class="tri" id="fig-1">
-<div><b>〔正解〕</b><img class="z" tabindex="0" role="button" width="620" height="519" src="img/〔正解〕.jpg" alt="〔説明〕"></div>
 <div><b>〔変更前〕</b><img class="z" tabindex="0" role="button" width="620" height="519" src="img/〔変更前〕.jpg" alt="〔説明〕"></div>
 <div><b>〔変更後〕</b><img class="z" tabindex="0" role="button" width="620" height="519" src="img/〔変更後〕.jpg" alt="〔説明〕"></div>
 <p class="cap"><b>図 1.〔入力の名前〕</b>　〔何が変わり、何が残ったか〕</p></div>
@@ -83,7 +87,10 @@ dialog{border:0;padding:0;background:#000;max-width:100vw;max-height:96vh;overfl
 <tr><td><b>〔項目〕</b></td><td class="n">〔値〕<small>〔分子 / 分母〕</small></td><td class="n">〔値〕<small>〔分子 / 分母〕</small></td><td><span class="tag up">良くなった</span></td><td>〔条件と、値の意味〕</td></tr>
 <tr><td><b>〔項目〕</b></td><td class="n">〔値〕</td><td class="n">〔値〕</td><td><span class="tag down">悪くなった</span></td><td>〔合格の線があれば、届いたかを書く〕</td></tr>
 </tbody></table>
-<div><p>〔内訳の図、または表の読み違いを防ぐ説明〕</p></div>
+<figure id="fig-2"><div class="bars" role="img" aria-label="〔図 2 のキャプションと同じ内容〕">
+<div><b>〔項目〕</b><span style="--p:1">前 〔値と単位〕</span><span class="b" style="--p:.58">後 〔値と単位〕</span></div>
+<div><b>〔項目〕</b><span style="--p:.28">前 〔値と単位〕</span><span class="b" style="--p:.22">後 〔値と単位〕</span></div>
+</div><figcaption><b>図 2.〔この図で判断すること〕</b>　灰色が〔前〕、青が〔後〕。棒の長さは〔一番大きい値〕を 1 とした割合（--p）。〔分母と条件［S1］〕</figcaption></figure>
 </div>
 <details class="more"><summary>〔条件ごとの内訳。例: 条件 8 種類ごとの成功率と所要時間〕</summary>
 <!-- 条件ごとの表、しきい値を動かした図、測り方の詳細 -->
@@ -94,13 +101,13 @@ dialog{border:0;padding:0;background:#000;max-width:100vw;max-height:96vh;overfl
 <h2>この結果から言えないこと</h2>
 <p>〔対象・条件・回数の限界〕</p>
 <details class="more"><summary>〔出典と測った条件（〇件）〕</summary>
-<ol><li>［S1］〔資料の場所、版・コミット〕</li></ol>
+<ol><li>［S1］〔資料の場所（読者が後で開ける場所）、バージョンやコミット、SHA-256〕</li></ol>
 </details>
 </section>
 </main>
 <dialog id="big" aria-label="画像の拡大"><img alt=""></dialog>
 <script>
-// 列の名前を各マスに写す（スマホ版の札で使う）
+// 列の名前を各マスに写す（スマホ版のカードで使う）
 document.querySelectorAll('.stack').forEach(t=>{const h=[...t.tHead.rows[0].cells].map(c=>c.textContent);for(const r of t.tBodies[0].rows)[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||'')});
 
 // 版の切り替え: ボタン、URL の ?view=、画面の幅の順に優先する
@@ -113,7 +120,7 @@ const setView=()=>{const v=picked||(wide.matches?'pc':'phone');root.dataset.view
 document.querySelector('.view').addEventListener('click',e=>{if(e.target.dataset.to){picked=e.target.dataset.to;setView()}});
 wide.addEventListener('change',()=>{if(!picked)setView()});
 
-// タブ。タブ名でない # は、それを含むタブと、閉じた枠を開いてから、その位置へ送る
+// タブ。タブ名でない # は、それを含むタブと、閉じた折りたたみを開いてから、その位置へ送る
 const tabs=[...document.querySelectorAll('nav a')],ids=tabs.map(a=>a.hash.slice(1));
 const show=()=>{const h=decodeURIComponent(location.hash.slice(1)),el=ids.includes(h)?null:document.getElementById(h),id=ids.includes(h)?h:el?.closest('section')?.id||ids[0];
   tabs.forEach((a,i)=>{a.setAttribute('aria-selected',ids[i]===id);a.tabIndex=ids[i]===id?0:-1;document.getElementById(ids[i]).hidden=ids[i]!==id});
